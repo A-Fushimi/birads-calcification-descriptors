@@ -1,0 +1,37 @@
+dataset,feature,label,total_particles,n_lesions,r_xx
+CBIS-DDSM,contrast_med,Contrast (median),10,300,0.9557320341323645
+CBIS-DDSM,contrast_med,Contrast (median),20,300,0.97904164749321
+CBIS-DDSM,contrast_med,Contrast (median),40,300,0.9893848294531864
+CBIS-DDSM,contrast_med,Contrast (median),80,300,0.9943236762731967
+CBIS-DDSM,cnr_med,CNR (median),10,300,0.5419489982471407
+CBIS-DDSM,cnr_med,CNR (median),20,300,0.6811849286084575
+CBIS-DDSM,cnr_med,CNR (median),40,300,0.7954999902691196
+CBIS-DDSM,cnr_med,CNR (median),80,300,0.8715617270953511
+CBIS-DDSM,size_med,Particle size (median),10,148,0.41797093078973285
+CBIS-DDSM,size_med,Particle size (median),20,148,0.5795014174154753
+CBIS-DDSM,size_med,Particle size (median),40,148,0.724496110489036
+CBIS-DDSM,size_med,Particle size (median),80,148,0.8379804873223198
+CBIS-DDSM,sharp_med,Edge sharpness,10,148,0.39072110216546857
+CBIS-DDSM,sharp_med,Edge sharpness,20,148,0.5597129196150566
+CBIS-DDSM,sharp_med,Edge sharpness,40,148,0.7076252730396745
+CBIS-DDSM,sharp_med,Edge sharpness,80,148,0.8215215631544288
+CBIS-DDSM,solid_med,Solidity (median),10,148,0.47002873782065413
+CBIS-DDSM,solid_med,Solidity (median),20,148,0.6801383431085011
+CBIS-DDSM,solid_med,Solidity (median),40,148,0.8043982489863333
+CBIS-DDSM,solid_med,Solidity (median),80,148,0.8838460739767982
+CBIS-DDSM,elong_med,Elongation (median),10,148,0.30227628672267814
+CBIS-DDSM,elong_med,Elongation (median),20,148,0.4644866300630389
+CBIS-DDSM,elong_med,Elongation (median),40,148,0.6198067875381211
+CBIS-DDSM,elong_med,Elongation (median),80,148,0.7508924176179786
+CBIS-DDSM,elong_cv,Elongation CV,10,148,0.1982848325131147
+CBIS-DDSM,elong_cv,Elongation CV,20,148,0.37141379303778166
+CBIS-DDSM,elong_cv,Elongation CV,40,148,0.5236151718623683
+CBIS-DDSM,elong_cv,Elongation CV,80,148,0.7004412550629884
+CBIS-DDSM,size_cv,Size CV,10,148,0.22739507940133027
+CBIS-DDSM,size_cv,Size CV,20,148,0.39801033181538364
+CBIS-DDSM,size_cv,Size CV,40,148,0.5488695395665496
+CBIS-DDSM,size_cv,Size CV,80,148,0.7192288047609596
+CBIS-DDSM,monomorphism_index,Monomorphism index,10,148,0.1822471936106968
+CBIS-DDSM,monomorphism_index,Monomorphism index,20,148,0.3041687789688138
+CBIS-DDSM,monomorphism_index,Monomorphism index,40,148,0.4654648704539063
+CBIS-DDSM,monomorphism_index,Monomorphism index,80,148,0.6360556584316304

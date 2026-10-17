@@ -1,0 +1,26 @@
+comparison,stratum,feature,label,auc,ci_lo,ci_hi,p,n_a,n_b
+punctate vs pleomorphic,Shape-eligible particles 5-15 (the punctate-equivalent range),elong_med,Elongation (median),0.531156462585034,0.3808095360237118,0.6639407718005235,0.6376811594202898,21,175
+punctate vs pleomorphic,Shape-eligible particles 5-15 (the punctate-equivalent range),elong_cv,Elongation CV,0.5382312925170069,0.4047365936372454,0.6890196769921694,0.5867066466766616,21,175
+punctate vs pleomorphic,Shape-eligible particles 5-15 (the punctate-equivalent range),solid_med,Solidity (median),0.41360544217687073,0.2729163785977193,0.5780057605781928,0.22588705647176413,21,175
+punctate vs pleomorphic,Shape-eligible particles 5-15 (the punctate-equivalent range),monomorphism_index,Monomorphism index,0.4857142857142857,0.3399773162509254,0.6292028579893282,0.8420789605197402,21,175
+punctate vs pleomorphic,Shape-eligible particles 5-15 (the punctate-equivalent range),size_cv,Size CV,0.46285714285714286,0.32811871520372027,0.6000990142580531,0.5792103948025987,21,175
+punctate vs pleomorphic,Shape-eligible particles 15-30,elong_med,Elongation (median),0.4579365079365079,0.2762586175616836,0.6453060011883539,0.6331834082958521,12,105
+punctate vs pleomorphic,Shape-eligible particles 15-30,elong_cv,Elongation CV,0.6,0.40786561264822135,0.7782980963611859,0.25737131434282856,12,105
+punctate vs pleomorphic,Shape-eligible particles 15-30,solid_med,Solidity (median),0.34523809523809523,0.1787968099861304,0.5223040579172654,0.07546226886556721,12,105
+punctate vs pleomorphic,Shape-eligible particles 15-30,monomorphism_index,Monomorphism index,0.33174603174603173,0.18816681681681682,0.47587535014005594,0.05347326336831584,12,105
+punctate vs pleomorphic,Shape-eligible particles 15-30,size_cv,Size CV,0.6944444444444444,0.550914245667686,0.8301752709169922,0.022488755622188907,12,105
+punctate vs pleomorphic,Shape-eligible particles 30 or more,elong_med,Elongation (median),0.5181034482758621,0.339114292158286,0.6838484914043501,0.8255872063968016,16,145
+punctate vs pleomorphic,Shape-eligible particles 30 or more,elong_cv,Elongation CV,0.47198275862068967,0.3090453427017628,0.6506850558589747,0.7136431784107946,16,145
+punctate vs pleomorphic,Shape-eligible particles 30 or more,solid_med,Solidity (median),0.5267241379310345,0.39723830659697185,0.6637065058479532,0.7446276861569215,16,145
+punctate vs pleomorphic,Shape-eligible particles 30 or more,monomorphism_index,Monomorphism index,0.40905172413793106,0.24420396673250455,0.5964169229335567,0.2433783108445777,16,145
+punctate vs pleomorphic,Shape-eligible particles 30 or more,size_cv,Size CV,0.603448275862069,0.4204673202614379,0.7594047039345538,0.1874062968515742,16,145
+fine-linear-branching vs pleomorphic,Shape-eligible particles 5-15 (the punctate-equivalent range),elong_med,Elongation (median),0.3395238095238095,0.1369949868507561,0.5617997358990631,0.08395802098950525,12,175
+fine-linear-branching vs pleomorphic,Shape-eligible particles 5-15 (the punctate-equivalent range),elong_cv,Elongation CV,0.5461904761904762,0.36255107537811027,0.7371599025974025,0.6181909045477262,12,175
+fine-linear-branching vs pleomorphic,Shape-eligible particles 5-15 (the punctate-equivalent range),solid_med,Solidity (median),0.29619047619047617,0.182120552740547,0.42628311949590025,0.02498750624687656,12,175
+fine-linear-branching vs pleomorphic,Shape-eligible particles 5-15 (the punctate-equivalent range),monomorphism_index,Monomorphism index,0.6571428571428571,0.4712489923869234,0.8499595714745817,0.08395802098950525,12,175
+fine-linear-branching vs pleomorphic,Shape-eligible particles 5-15 (the punctate-equivalent range),size_cv,Size CV,0.3157142857142857,0.06629544410703694,0.5532507183908045,0.0384807596201899,12,175
+fine-linear-branching vs pleomorphic,Shape-eligible particles 30 or more,elong_med,Elongation (median),0.23685344827586208,0.1407109323095916,0.3387933873109038,0.0004997501249375312,32,145
+fine-linear-branching vs pleomorphic,Shape-eligible particles 30 or more,elong_cv,Elongation CV,0.7116379310344828,0.6124956293706294,0.8065184729064038,0.0004997501249375312,32,145
+fine-linear-branching vs pleomorphic,Shape-eligible particles 30 or more,solid_med,Solidity (median),0.4397629310344828,0.33565441650548034,0.547495399692444,0.30934532733633185,32,145
+fine-linear-branching vs pleomorphic,Shape-eligible particles 30 or more,monomorphism_index,Monomorphism index,0.47155172413793106,0.3769098185143713,0.5644311683006535,0.6211894052973513,32,145
+fine-linear-branching vs pleomorphic,Shape-eligible particles 30 or more,size_cv,Size CV,0.4254310344827586,0.3221422655358826,0.5340322051259551,0.17841079460269865,32,145

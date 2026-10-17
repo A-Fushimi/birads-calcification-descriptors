@@ -1,0 +1,58 @@
+{
+  "upload_type": "software",
+  "title": "What do BI-RADS calcification descriptors measure? Analysis code and CBIS-DDSM derived data",
+  "creators": [
+    {
+      "name": "Fushimi, Atsushi",
+      "affiliation": "Division of Breast and Endocrine Surgery, Department of Surgery, The Jikei University School of Medicine, Tokyo, Japan",
+      "orcid": "0000-0003-1328-8835"
+    },
+    {
+      "name": "Kazama, Takashi",
+      "affiliation": "Division of Breast and Endocrine Surgery, Department of Surgery, The Jikei University School of Medicine, Tokyo, Japan"
+    },
+    {
+      "name": "Taguchi, Eriko",
+      "affiliation": "Division of Breast and Endocrine Surgery, Department of Surgery, The Jikei University School of Medicine, Tokyo, Japan"
+    },
+    {
+      "name": "Fuke, Azusa",
+      "affiliation": "Division of Breast and Endocrine Surgery, Department of Surgery, The Jikei University School of Medicine, Tokyo, Japan"
+    },
+    {
+      "name": "Kamio, Makiko",
+      "affiliation": "Division of Breast and Endocrine Surgery, Department of Surgery, The Jikei University School of Medicine, Tokyo, Japan"
+    },
+    {
+      "name": "Nogi, Hiroko",
+      "affiliation": "Division of Breast and Endocrine Surgery, Department of Surgery, The Jikei University School of Medicine, Tokyo, Japan"
+    }
+  ],
+  "description": "Particle-level measurement code for mammographic microcalcifications and all derived data needed to reproduce the CBIS-DDSM analyses of the manuscript \"What Do BI-RADS Calcification Descriptors Measure? A Particle-Level Analysis of Mammographic Microcalcification\". Institutional data are not included. Code is released under the MIT License; the derived data in results/ under CC BY 4.0.",
+  "version": "1.0.0",
+  "license": "MIT",
+  "access_right": "open",
+  "keywords": [
+    "Breast",
+    "Calcinosis",
+    "Carcinoma, intraductal, noninfiltrating",
+    "Mammography",
+    "Observer variation",
+    "BI-RADS",
+    "CBIS-DDSM",
+    "reliability"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.7937/K9/TCIA.2016.7O02S9CY",
+      "relation": "isDerivedFrom",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1038/sdata.2017.177",
+      "relation": "references",
+      "scheme": "doi"
+    }
+  ],
+  "notes": "Funding: JSPS KAKENHI Grant Number 23K15440."
+}

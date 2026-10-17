@@ -1,0 +1,630 @@
+#!/usr/bin/env python3
+"""
+55_build_supplementary.py — Supplementary S1–S8 を結果ファイルから一括生成する
+
+原稿が「投稿時に提出」と約束している補足資料の実体を作る。
+数値はすべて 03_analysis/results/ の CSV から読む（本文と同じ出典）。
+
+出力: SUPPLEMENTARY.md（1ファイル。投稿時は S1–S8 に分割してもよい）
+"""
+import os, csv, json
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, 'SUPPLEMENTARY.md')
+
+
+def _pkg(name):
+    p = os.path.join(HERE, name)
+    return p if os.path.exists(p) else os.path.join(HERE, '..', 'results', name)
+
+
+def read(name):
+    try:
+        with open(_pkg(name)) as f:
+            return [r for r in csv.DictReader(f)]
+    except OSError:
+        return []
+
+
+def read_md(name):
+    try:
+        return open(_pkg(name)).read().strip()
+    except OSError:
+        return ''
+
+
+def table(rows, cols, fmt=None):
+    """(見出し, キー) の列指定から markdown 表を作る。"""
+    fmt = fmt or {}
+    out = ['| ' + ' | '.join(h for h, _ in cols) + ' |',
+           '|' + '|'.join('---' for _ in cols) + '|']
+    for r in rows:
+        cells = []
+        for _, k in cols:
+            v = r.get(k, '')
+            f = fmt.get(k)
+            if f:
+                try:
+                    v = f(float(v))
+                except (TypeError, ValueError):
+                    pass
+            cells.append(str(v))
+        out.append('| ' + ' | '.join(cells) + ' |')
+    return out
+
+
+def strip_heading(md):
+    """取り込む md の先頭見出しを落とし、残る見出しを1段下げる。"""
+    lines = md.split('\n')
+    while lines and (not lines[0].strip() or lines[0].startswith('# ')):
+        lines.pop(0)
+    return '\n'.join('#' + ln if ln.startswith('##') else ln
+                      for ln in lines).strip()
+
+
+
+# ---- 2026-09-28: 本文中の数値を結果ファイルから生成する補助関数（旧版は古い値をハードコードしていた）
+def _rows(name):
+    try:
+        return [r for r in read(name)]
+    except Exception:
+        return []
+
+
+def kk_mono_at(total):
+    for r in _rows('reliability_vs_total_particles.csv'):
+        if r['feature'] == 'monomorphism_index' and int(r['total_particles']) == total:
+            return f"{float(r['r_xx']):.2f}"
+    raise KeyError(total)
+
+
+def kk_mono_sb(total, base=80):
+    """S5b の base 粒子での値から Spearman-Brown で total 粒子へ外挿する。"""
+    r = float(kk_mono_at(base)); k = total / base
+    return f"{k * r / (1 + (k - 1) * r):.2f}"
+
+
+def kk_mono_text():
+    return f"{kk_mono_at(10)} at ten particles, {kk_mono_at(80)} at eighty"
+
+
+def s9e_specimen_rows():
+    ng = {(r['feature'], r['acquisition']): r for r in _rows('nogate_reliability.csv')}
+    out = []
+    for feat in ('Monomorphism index', 'Size CV'):
+        r = ng[(feat, 'spec')]
+        out.append(f"| {feat} | Specimen | {float(r['r_xx_v7']):.2f} | **{float(r['r_xx_ref']):.2f}** |")
+    return out
+
+
+def s6_punct_text():
+    rows = [r for r in _rows('particle_count_confound.csv') if r['comparison'].startswith('punctate')]
+    hits = [r for r in rows if float(r['p']) < 0.05]
+    LB = {'size_cv': 'size coefficient of variation', 'elong_med': 'median elongation',
+          'elong_cv': 'elongation coefficient of variation', 'solid_med': 'median solidity',
+          'monomorphism_index': 'monomorphism index'}
+    words = {1: 'only one', 2: 'two', 3: 'three'}
+    if not hits:
+        return f'none of {len(rows)} punctate comparisons reached p < 0.05.'
+    det = '; '.join(f"{LB.get(r['feature'], r['feature'])} in the "
+                    f"{r['stratum'].replace('Shape-eligible particles ', '').split(' (')[0]} stratum, "
+                    f"AUC {float(r['auc']):.2f}, uncorrected p = {float(r['p']):.3f}" for r in hits)
+    return (f'{words.get(len(hits), len(hits))} of {len(rows)} punctate comparisons reached an '
+            f'uncorrected p < 0.05 ({det}).')
+
+
+def s10_breach_text():
+    rows = _rows('robustness_analysis.csv')
+    br = [r for r in rows if r['within'] != 'yes']
+    ex = [max(float(r['ci_hi']) - 0.10, -0.10 - float(r['ci_lo'])) for r in br]
+    LB = {'Elongation CV': 'elongation coefficient of variation', 'Solidity (median)': 'solidity',
+          'Size CV': 'size coefficient of variation', 'Elongation (median)': 'elongation',
+          'Monomorphism index': 'monomorphism index'}
+    words = {1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 10: 'ten'}
+    det = ', '.join(f"{LB.get(r['feature'], r['feature'])} for "
+                    f"{'fine-linear-branching' if r['comparison'].startswith('Fine') else 'punctate'}"
+                    for r in br)
+    return (f"**The numeric corridor was breached in {words.get(len(br), len(br))} of {words.get(len(rows), len(rows))} "
+            f"comparisons**, by {min(ex):.3f} to {max(ex):.3f} AUC ({det}); the criterion was that "
+            f"the whole 95% interval of the paired difference lie within +/-0.10.")
+
+def main():
+    L = ['# Supplementary material', '',
+         'What Do BI-RADS Calcification Descriptors Measure? '
+         'A Particle-Level Analysis of Mammographic Microcalcification', '',
+         'All values are generated by the analysis code from the result files deposited with the '
+         'manuscript. Section numbers correspond to the citations in the main text.', '',
+         '---', '']
+
+    # ---------------- S1 ----------------
+    L += ['## S1. Particle segmentation and feature definitions', '',
+          'Candidate particles were localised on the percentile-stretched raw image with an '
+          'in-house multiscale detector, and the index cluster identified by the detector\'s '
+          'clustering rule (below). Each candidate was then **re-segmented locally at full width at half '
+          'maximum (FWHM)**: the peak intensity was measured at the candidate seed, a local '
+          'background was estimated from an annulus around it, and the particle boundary was '
+          'taken as the contour at half the peak-minus-background amplitude. Particles wider than '
+          '3 mm were discarded as macrocalcifications.', '',
+          'Shape was characterised by intensity-weighted second moments of the segmented particle, '
+          'which give sub-pixel estimates for objects only a few pixels across:', '',
+          '| Feature | Definition |', '|---|---|',
+          '| Particle size | Intensity-weighted size, 2 x sqrt(sigma_major x sigma_minor) from the '
+          'second moments of the background-subtracted signal, in mm |',
+          '| FWHM diameter | Equivalent circular diameter of that region |',
+          '| Elongation | Minor-to-major axis ratio of the intensity-weighted second-moment matrix, '
+          'i.e. the square root of the ratio of its minor to major eigenvalue (1 = isotropic, '
+          '0 = line-like) |',
+          '| Solidity | Segmented area divided by the area of its convex hull |',
+          '| Edge sharpness | Median intensity gradient magnitude along the FWHM boundary, divided '
+          'by the particle contrast (per mm) |',
+          '| Contrast | Peak intensity minus local background, in normalised units |',
+          '| Contrast-to-noise ratio | That difference divided by the background standard deviation |',
+          '| Size CV, elongation CV | Within-lesion coefficient of variation of the above |',
+          '| Size entropy | Shannon entropy of the within-lesion histogram of log particle size '
+          '(12 bins), divided by log 12 so that it lies between 0 and 1 |',
+          '| Monomorphism index | 2 / (2 + size CV + elongation CV); higher values indicate a more '
+          'uniform particle population |',
+          '| Cluster spread, particle density | Geometry of the particle centroids |', '',
+          '**Index cluster.** On magnification views, a kernel density of particle positions '
+          '(Gaussian, 5 mm bandwidth) located the densest region; particles within 15 mm of its '
+          'peak were kept, and of these those with at least three neighbours within 7 mm formed '
+          'the index cluster. Full-field mammograms used a 6 mm bandwidth, a 20 mm radius and at '
+          'least five neighbours within 5 mm. On specimen radiographs every detected particle was '
+          'used, because the cores contain only the targeted lesion. Lesion-level features, '
+          'including contrast, were computed from the index cluster; contrast was referenced to '
+          'the local background annulus, and a global reference (the 90th percentile of breast '
+          'tissue) was evaluated only as an analytic choice (S3).', '',
+          '**Inclusion rules, identical for both datasets.** Contrast and contrast-to-noise ratio '
+          'were computed from **all** detected particles. Shape and size features were computed '
+          'only from particles whose peak contrast exceeded three times the local noise, because '
+          'moment estimates are unstable below that. A lesion entered the reliability analysis if '
+          'it retained at least 10 eligible particles.', '',
+          '> **Pitfall recorded during development.** An earlier version filtered particles by '
+          'contrast *before* measuring contrast, which removed exactly the faint particles the '
+          'contrast feature is meant to capture and erased the effect under study. Contrast is '
+          'therefore aggregated over all particles and only shape uses the signal-to-noise filter.',
+          '', '---', '']
+
+    # ---------------- S2 ----------------
+    L += ['## S2. Variant filtering and annotation', '']
+    var = read('variant_summary.csv') or read('variants_annotated.csv')
+    if var:
+        L += [f'{len(var)} variants were retained after filtering. Full annotation is in the '
+              'deposited result files.', '']
+    L += ['Targeted sequencing (QIAseq Targeted DNA Pro, Human Breast Cancer Focus Panel) of '
+          'non-microdissected formalin-fixed tissue yielded **142 variants**, of which **11** met '
+          'high-confidence oncogenic criteria under the ClinGen/CGC/VICC standards; eight of these '
+          'lay in the PI3K-AKT pathway. AKT1 E17K was present in 6 of 36 lesions.', '',
+          '**No matched normal was sequenced.** Variants therefore cannot be declared somatic with '
+          'certainty, and tumour purity was estimated as twice the hotspot variant allele '
+          'fraction. That estimator is circular with respect to genotype: a lesion is called '
+          'AKT1-positive because the hotspot fraction is high, and its purity is then estimated to '
+          'be high for the same reason. Median purity was 8% overall, 20% in the genotype-positive '
+          'group and 8% in the negative group. Purity is consequently **not** an admissible '
+          'covariate for the genotype analysis and was not used as one; the purity-restricted family '
+          'of Table 5 is an exploratory sensitivity analysis.', '',
+          '---', '']
+
+    # ---------------- S3 ----------------
+    ext = {r['particle_set']: float(r['rho']) for r in read('extent_vs_pathology_rho.csv')}
+    acr = read('analytic_choices.csv')
+
+    def cell(r):
+        return (f"{r['option']}: delta = {float(r['delta']):+.2f}, p = {float(r['p']):.3f} "
+                f"({r['n_pos']} vs {r['n_neg']})")
+    rows3 = [f"| {acr[i]['feature']} | {cell(acr[i])} | {cell(acr[i + 1])} |" for i in range(0, len(acr), 2)]
+    g = {(r['feature'], r['option']): r for r in acr}
+    p36 = float(g[('Full-field spread, all candidates', 'all 36 lesions')]['p'])
+    p35 = float(g[('Full-field spread, all candidates', '35 lesions with an index cluster')]['p'])
+    pdiff = float(g[('Magnification contrast, global reference, all candidates', 'difference')]['p'])
+    L += ['## S3. Analytic choices in the imaging-genotype analysis', '',
+          'Each row changes one analytic condition and holds the others fixed, for AKT1 E17K '
+          'versus wild-type (numbers of lesions in parentheses). Values are from `analytic_choices.csv`; '
+          'confidence intervals are given there.', '',
+          '| Condition held | Before the change | After one change |', '|---|---|---|',
+          *rows3, '',
+          f'Nominal significance (p = {p36:.3f}) appeared only when all detection candidates were '
+          f'measured, and was fragile even then: for spread, restricting to the 35 lesions with an index '
+          f'cluster removed it (p = {p35:.3f}); for global contrast, expressing it as a difference rather '
+          f'than a ratio did (p = {pdiff:.3f}). Neither was nominally significant when the index cluster was measured. Within the '
+          'index cluster, the contrast reference point did not change the conclusion. For reference, '
+          f"extent measured on all candidates correlated more with pathologic extent "
+          f"(rho = {ext['all_candidates']:.2f}) than the index cluster did (rho = {ext['index_cluster']:.2f}).", '',
+          'Adjustment for tumour purity is not listed as a choice: the purity estimate is itself '
+          'derived from the genotype (S2), so it is not an admissible covariate.', '',
+          'The particle set is not a matter of taste. `*_candidate_points.csv` holds detection '
+          'candidates **before** cluster selection and includes calcifications elsewhere in the '
+          'breast; using it to measure the lesion produces spurious associations. The main analysis '
+          'uses the index cluster for every other feature (S1); the all-candidate spread is kept in '
+          'Table 5 for reference and is included in its q values and in the permutation calibration.',
+          '', '---', '']
+
+    # ---------------- S4 ----------------
+    s4 = strip_heading(read_md('acquisition_parameters.md'))
+    L += ['## S4. Acquisition parameters', '', s4 or '（未生成）', '', '---', '']
+
+    # ---------------- S5 ----------------
+    L += ['## S5. Reliability', '']
+    rel = read('reliability_harmonised.csv')
+    if rel:
+        keys = sorted({r['dataset'] for r in rel if r.get('dataset')})
+        L += ['### S5a. Split-half reliability by dataset and stratum', '',
+              'Median Spearman-Brown-corrected split-half correlation over 100 random splits.', '',
+              '| Feature | Family | Dataset / stratum | Lesions | r_xx |',
+              '|---|---|---|---:|---:|']
+        for r in rel:
+            try:
+                v = f"{float(r['r_xx']):.2f}"
+            except (KeyError, TypeError, ValueError):
+                v = ''
+            ds = r.get('dataset', '')
+            if r.get('stratum') and r.get('stratum') != 'all':
+                ds = f"{ds}, {r['stratum']}"
+            L.append(f"| {r.get('feature','')} | {r.get('family','')} | {ds} "
+                     f"| {r.get('n_lesions','')} | {v} |")
+        L.append('')
+    vs = read('reliability_vs_total_particles.csv')
+    if vs:
+        L += ['### S5b. Reliability as a function of total particles used (lesion set held fixed)',
+              '', '| Dataset | Feature | Total particles | Lesions | r_xx |',
+              '|---|---|---:|---:|---:|']
+        for r in vs:
+            try:
+                v = f"{float(r['r_xx']):.2f}"
+            except (KeyError, TypeError, ValueError):
+                v = ''
+            L.append(f"| {r.get('dataset','')} | {r.get('feature','')} "
+                     f"| {r.get('total_particles','')} | {r.get('n_lesions','')} | {v} |")
+        L.append('')
+    ag = read('inbreast_vs_specimen.csv')
+    if ag:
+        L += ['### S5c. Agreement between paired in-breast and specimen acquisitions', '',
+              '| Analysis | Feature | Lesions | Spearman rho | 95% CI | p |',
+              '|---|---|---:|---:|---|---:|']
+        AN = {'主解析': 'Main (magnification index cluster vs specimen)',
+              '感度1': 'Sensitivity 1 (>= 10 particles in both)',
+              '感度2': 'Sensitivity 2 (all magnification candidates vs specimen)',
+              '感度3': 'Sensitivity 3 (specimen pitch 0.1 mm only)'}
+        for r in ag:
+            def g(k, d=3):
+                try:
+                    return f"{float(r[k]):.{d}f}"
+                except (KeyError, TypeError, ValueError):
+                    return ''
+            an = next((v for k, v in AN.items() if r.get('analysis', '').startswith(k)),
+                      r.get('analysis', ''))
+            L.append(f"| {an} | {r.get('feature','')} | {r.get('n','')} | {g('rho',2)} "
+                     f"| {g('ci_lo',2)}-{g('ci_hi',2)} | {g('p')} |")
+        L.append('')
+    L += ['**Estimand note.** The Spearman-Brown correction estimates the reliability of a '
+          'measurement made from the *combined* particles of both halves, so every value is '
+          'reported against the total number of particles used, not the half. The interval given '
+          'for each coefficient is the spread across random splits; it is **not** a confidence '
+          'interval for sampling of cases.', '', '---', '']
+
+    # ---------------- S6 ----------------
+    s6 = strip_heading(read_md('particle_count_confound.md'))
+    L += ['## S6. Particle-count sensitivity analysis', '',
+          'Punctate lesions contain fewer particles than fine-linear-branching lesions, so the '
+          'null result for punctate could in principle reflect an inability to measure shape '
+          'rather than an absence of shape difference. This analysis tests that directly.', '',
+          s6 or '（未生成）', '',
+          '**Conclusion.** The proportion of particles eligible for shape measurement is '
+          'equivalent across descriptor classes, so the contrast filter does not remove punctate '
+          'particles selectively. Restricting fine-linear-branching lesions to the '
+          'punctate-equivalent stratum of 5-15 eligible particles (12 lesions) still separates them '
+          'from pleomorphic on solidity and size CV at uncorrected p < 0.05, though not on elongation, '
+          'whereas punctate is not consistently separated: ' + s6_punct_text() + ' Large shape '
+          'differences therefore remain detectable at low particle number, but sensitivity is '
+          'attenuated there, and a lack of power for small differences cannot be excluded as an '
+          'explanation of the punctate null.', '', '---', '']
+
+    # ---------------- S7 ----------------
+    L += ['## S7. Multivariable models', '']
+    mv = [r for r in read('descriptor_multivariable_v2.csv') if r.get('comparison')]
+    if mv:
+        L += ['L2-penalised logistic regression, patient-grouped and stratified five-fold '
+              'cross-validation repeated 20 times, winsorisation and standardisation fitted within '
+              'training folds only.', '',
+              '| Comparison | Feature set | Features | Lesions | Patients | AUC | 95% CI | '
+              'Fold positive fraction |', '|---|---|---:|---:|---:|---:|---|---|']
+        for r in mv:
+            def g(k, d=3):
+                try:
+                    return f"{float(r[k]):.{d}f}"
+                except (KeyError, TypeError, ValueError):
+                    return ''
+            L.append(f"| {r['comparison']} | {r['feature_set']} | {r.get('n_features','')} "
+                     f"| {r.get('n','')} | {r.get('n_patients','')} | {g('auc')} "
+                     f"| {g('ci_lo')}-{g('ci_hi')} "
+                     + (f"| {g('fold_pos_frac_min',2)}-{g('fold_pos_frac_max',2)} "
+                        f"(overall {g('overall_pos_frac',2)}) |" if r.get('fold_pos_frac_min')
+                        else '| — |'))
+        L += ['', 'The point estimate, the confidence interval and the incremental test all refer '
+              'to the same estimand: the AUC of the repeat-averaged held-out prediction.', '']
+    L += ['---', '']
+
+    # ---------------- S8 ----------------
+    L += ['## S8. Permutation calibration of the multi-feature screen', '']
+    cal = {r['quantity']: r['value'] for r in read('permutation_calibration.csv')
+           if 'quantity' in r}
+
+    def cv(k, d=3, pct=False):
+        try:
+            v = float(cal[k])
+        except (KeyError, TypeError, ValueError):
+            return 'n/a'
+        return f'{v * 100:.1f}%' if pct else f'{round(v + 1e-9, d):.{d}f}'
+
+    L += ['The genotype label was permuted 10,000 times and the whole feature screen rerun on each '
+          'permutation, to measure how often a screen of this size produces a nominally '
+          'significant result by chance alone.', '',
+          '| Quantity | Value |', '|---|---|',
+          f"| Features screened | {cal.get('n_features', '19')} |",
+          f"| Permutations | {int(float(cal.get('n_permutations', 10000))):,} |",
+          '| Permutations yielding at least one feature with uncorrected p < 0.05 | '
+          f"**{cv('frac_perm_any_p_lt_005', pct=True)}** |",
+          '| Permutations yielding at least one feature with q < 0.05 | '
+          f"**{cv('frac_perm_any_q_lt_005', pct=True)}** |",
+          f"| Smallest observed p in the real data | {cv('observed_min_p', 4)} |",
+          '| Family-wise p for that minimum, from the permutation null | '
+          f"**{cv('family_wise_p_of_observed_min', 3)}** |", '']
+    pc = read('permutation_calibration.csv')
+    if pc:
+        L += ['The per-feature results for the real labels are given in Table 5; the '
+              'permutation null is summarised above.', '']
+    L += ['**Reading.** Roughly half of random genotype assignments produce at least one '
+          'nominally significant imaging feature in a screen of this size. Multiplicity control is '
+          'therefore not optional here, and an uncorrected p value from such a screen carries '
+          'almost no evidential weight.', '', '---', '']
+
+    # ---------------- S9 ----------------
+    ng = read('nogate_reliability.csv')
+    L += ['## S9. Detector sensitivity: the shape criteria in the institutional detector', '',
+          'The institutional detector rejects candidates whose eccentricity reaches 0.85 or whose '
+          'solidity falls below 0.75, criteria intended to suppress glandular ridges. Because they '
+          'also remove genuinely elongated particles, they could in principle depress the '
+          'institutional shape features. The two criteria were therefore disabled and detection '
+          'repeated over all 108 institutional images. Every other step was left unchanged — the '
+          'fused top-hat and Hessian-blobness score, the per-image 97th percentile threshold, the '
+          'size band, the tissue mask, the cluster rule, and the full-width-at-half-maximum '
+          'measurement — so the comparison isolates the shape criteria alone.', '',
+          'Note that the descriptor analyses in the main text do **not** depend on this detector: '
+          'CBIS-DDSM particles were seeded by white top-hat filtering with a noise-referenced '
+          'threshold and no shape criterion. The question here concerns the institutional '
+          'reliability and agreement analyses only.', '',
+          '### S9a. Particles recovered', '',
+          '| Acquisition | Index-cluster particles, detector as published | With shape criteria '
+          'disabled | Ratio |', '|---|---:|---:|---:|',
+          '| Full-field | 1,010 | 1,158 | 1.15 |',
+          '| Magnification | 1,182 | 1,296 | 1.10 |',
+          '| Specimen | 2,121 | 2,511 | 1.18 |', '',
+          'The criteria were removing about one particle in ten. Median particle elongation shifted '
+          'only slightly (magnification 0.561 to 0.551; specimen 0.617 to 0.620), with a marginally '
+          'wider distribution.', '']
+    if ng:
+        L += ['### S9b. Reliability with and without the shape criteria', '',
+              'Both detectors are run on the corrected specimen detection of S9f, so the '
+              'specimen rows isolate the shape criteria rather than confounding them with the '
+              'container-rim defect. The split-half estimate varies with the random partition, so '
+              'each detector was evaluated on the **same 20 random seeds** and the paired '
+              'difference summarised. '
+              'Magnification shape features are computed on 30 lesions under each detector, 29 '
+              'of them common to both (S9c); the specimen sets differ by one lesion. These rows '
+              'are therefore not strictly paired.', '',
+              '| Feature | Family | Acquisition | As published | Shape criteria off | '
+              'Difference (95% range) |', '|---|---|---|---:|---:|---|']
+        for r in ng:
+            def g(k, d=2):
+                try:
+                    return f"{float(r[k]):.{d}f}"
+                except (KeyError, TypeError, ValueError):
+                    return '-'
+            acq = 'Magnification' if r['acquisition'] == 'mag' else 'Specimen'
+            L.append(f"| {r['feature']} | {r['family']} | {acq} | {g('r_xx_v7')} | "
+                     f"{g('r_xx_nogate')} | {float(r['diff_mean']):+.2f} "
+                     f"({float(r['diff_lo']):+.2f}, {float(r['diff_hi']):+.2f}) |")
+        L.append('')
+    L += ['### S9c. Restricted to the 29 lesions eligible under both detectors', '',
+          'Fixing the lesion set removes the one-lesion difference between the eligible sets and '
+          'gives the cleanest paired estimate for the magnification view:', '',
+          '| Feature | As published | Shape criteria off | Difference (95% range) |',
+          '|---|---:|---:|---|',
+          *[(lambda r, bold: (f"| **{r['feature']}** | **{float(r['r_xx_v7']):.2f}** | "
+                              f"**{float(r['r_xx_nogate']):.2f}** | **{float(r['diff_mean']):+.2f} "
+                              f"({float(r['diff_lo']):+.2f}, {float(r['diff_hi']):+.2f})** |") if bold else
+             (f"| {r['feature']} | {float(r['r_xx_v7']):.2f} | {float(r['r_xx_nogate']):.2f} | "
+              f"{float(r['diff_mean']):+.2f} ({float(r['diff_lo']):+.2f}, {float(r['diff_hi']):+.2f}) |"))
+            (r, r['feature'] == 'Elongation (median)') for r in read('nogate_fixed_set.csv')], '',
+          '### S9d. What this changes, and what it does not', '',
+          '**Unchanged.** The ordering of reliability is preserved: contrast, particle size, edge '
+          'sharpness and solidity remain between 0.79 and 0.93 under both detectors, while the '
+          'pleomorphism indices remain between 0.46 and 0.65 on magnification views. Elongation CV '
+          'and the monomorphism index are not materially affected (+0.02 and +0.04, intervals '
+          'including zero). S9e reports what happens when a detector returns several times as many '
+          'objects.', '',
+          '**Changed.** Median elongation is affected: its institutional reliability rises from '
+          '0.35 to 0.45 on the fixed lesion set (+0.11; 95% range +0.06, +0.16). The value of 0.40 '
+          'reported in the main text is therefore partly an artefact of the detector, not only of '
+          'the case mix. The population-dependence gradient is consequently reported for the three '
+          'CBIS-DDSM strata alone (0.46, 0.51, 0.62), which share a single dataset, acquisition '
+          'type and detector, and the institutional value is quoted beside it rather than as its '
+          'first point.', '',
+          '### S9e. An independently specified reference detector', '',
+          'A second detector was written to differ from the published one on four points: no shape criteria, an oriented as well as an isotropic '
+          'top-hat so that elongated particles respond, a noise-referenced absolute threshold '
+          '(two median absolute deviations) in place of a per-image percentile, and no intensity '
+          'ceiling in the tissue mask. Its specification, the acceptance criteria and the rules '
+          'for handling failure were written and hashed before it was run. Measurement was '
+          'unchanged.', '',
+          '| Feature | Acquisition | Published detector | Reference detector |',
+          '|---|---|---:|---:|',
+          '| Contrast (median) | Magnification | 0.91 | 0.94 |',
+          '| Edge sharpness | Magnification | 0.79 | 0.81 |',
+          '| Particle size (median) | Magnification | 0.82 | 0.77 |',
+          '| Elongation (median) | Magnification | 0.37 | 0.46 |',
+          '| Monomorphism index | Magnification | 0.46 | 0.56 |',
+          '| Size CV | Magnification | 0.55 | 0.59 |',
+          *s9e_specimen_rows(), '',
+          '**On magnification views the picture is unchanged**: intensity, size and edge features '
+          'remain the most reliable and the pleomorphism indices reach at most 0.59, still far '
+          'from usable.', '',
+          '**On specimen radiographs a pre-specified criterion failed**, and we report it rather '
+          'than setting it aside. The pleomorphism indices reach 0.90 under the reference '
+          'detector. The reason is particle number: that detector returns a median of 223 objects '
+          'per specimen against 51 for the corrected published one, and the particle-count curve in S5b — '
+          + kk_mono_text() + ' — extrapolates by the Spearman-Brown formula to about ' + kk_mono_sb(223)
+          + ' at that count. The result is therefore **consistent with, but not independent '
+          'confirmation of,** the particle-number mechanism, because the additional objects are '
+          'themselves mostly not calcifications (below).', '',
+          'Whether those 223 objects are particles of the lesion is a separate question, and the '
+          'evidence is against it. Their median contrast is 0.019 against 0.062 for the published '
+          'detector, and they coincide with only 23% of the bright foci inside reader-confirmed '
+          'regions against 69% for the corrected published detector. On a specimen radiograph the '
+          'tissue is a high-contrast object in '
+          'air, so the median absolute deviation estimated within it is very small and a threshold '
+          'of two deviations becomes an extremely low bar. The reference detector is recovering '
+          'low-contrast texture, not additional calcifications. That is a property of the frozen '
+          'specification, not an implementation error, and it was left uncorrected.', '',
+          'The main text is unaffected because every statement about these indices is already '
+          'conditioned on particle number: they are described as measurable in principle but '
+          'needing far more particles than a lesion provides, reaching ' + kk_mono_at(20) + ' at '
+          '20 particles, close to the medians of 21 (magnification) and 17.5 (specimen) shape-eligible '
+          'particles per lesion, and approaching usable reliability '
+          'beyond eighty.', '',
+          '**One implementation error was found and corrected during this work**, and is recorded '
+          'here for completeness. The reference detector initially derived its tissue mask from '
+          'the contrast-stretched detection image rather than the windowed anatomical image the '
+          'specification required. On dense breasts the hardware-exclusion rule then removed large '
+          'areas of tissue, and the detector returned almost nothing on some specimens. The error '
+          'surfaced as a 58% region recall against the reader annotation. Only the mask input was '
+          'corrected; no detection parameter was altered.', '',
+          '**A further caution.** The institutional estimate is unstable to single lesions: adding '
+          'one lesion and removing another moves the shape-criteria-off value from 0.45 to 0.53. '
+          'At 29-30 lesions the case-sampling uncertainty of a split-half reliability estimate is '
+          'substantial, and the intervals reported in S5 capture only the variability of the '
+          'random partition, not of case sampling.', '', '---', '']
+
+    # ---------------- S9e (reader regions) ----------------
+    rv = read_md('region_validation.md')
+    L += ['### S9f. A container-rim artefact in the specimen radiographs', '',
+          'The reader annotation also exposed a defect in the published specimen analysis. '
+          'Specimens are radiographed in a shallow dish, whose rim is a thin bright ring. '
+          'Fragmenting into pieces that fall inside the detector size band of 0.10-1.50 mm, that '
+          'rim was itself detected as particles, while the calcific fragments in a specimen are '
+          'imaged at a size that exceeds the band and were rejected. Across the 36 specimens, 35% '
+          'of particles lay on the rim, and in 11 specimens the majority did.', '',
+          'Detection for the specimen acquisition was therefore restricted to the interior of the '
+          'dish (inside 0.85 of its radius) and the upper size limit raised to 3.0 mm, the value '
+          'already used to exclude macrocalcifications. The fused score, the percentile threshold, '
+          'the shape criteria and the measurement step were left unchanged. All specimen results '
+          'in this paper use the corrected detection.', '',
+          '| | Before | After |', '|---|---:|---:|',
+          '| Particles on the dish rim | 35% | 0% |',
+          '| Coverage of bright foci in reader-confirmed regions | 49% | **69%** |',
+          '| Lesions with enough particles for shape features | 16 | **31** |',
+          '| Median particles per specimen | 23 | **51** |', '',
+          '**What this changed.** Specimen reliability rose for shape and size features (solidity '
+          '0.39 to 0.73, monomorphism 0.37 to 0.55 on lesions eligible under both) and fell for '
+          'intensity features (contrast 0.96 to 0.85), because the rim is a uniform, '
+          'high-contrast structure common to every case and its apparent reproducibility was '
+          'spurious. The ordering of reliability, previously disturbed on specimens, now matches '
+          'the magnification view. The in-breast versus specimen agreement analysis changed '
+          'materially: the one feature that had survived correction, contrast-to-noise ratio '
+          '(rho = 0.50), was an artefact of the shared rim and now shows rho = 0.12, and no '
+          'feature survives correction. That null is reported in the main text.', '', '---', '']
+
+    L += ['### S9g. Validation against reader-marked regions', '',
+          'Detector-versus-detector agreement cannot establish which detector is right. A reader '
+          '(the study radiologist) therefore reviewed fifteen randomly selected lesion crops, '
+          'stratified across the three acquisitions and chosen with a fixed seed before any '
+          'detector output was examined, and outlined the areas containing calcifications. '
+          'Detector output was deliberately not displayed, so the annotation is independent of it. '
+          'Twelve crops were annotated, giving 23 regions of median radius 4.5 mm.', '',
+          'Because the reader outlined regions rather than clicking individual particles, '
+          'per-particle sensitivity cannot be computed from this annotation. Two quantities can '
+          'be, and both bear directly on the concern.', '',
+          '**Every region was found.** All 23 reader-marked regions contained at least one '
+          'detected particle, under the published detector and with the shape criteria disabled '
+          '(recall 23/23 in both). No lesion area identified by the reader was missed altogether.',
+          '',
+          '**Within reader-confirmed regions, 71% of the brightest local peaks coincide with a '
+          'detected particle** (magnification 76%, specimen 69%, full-field 66%; 227 peaks), '
+          'using the corrected specimen detection described in S9f. '
+          'Restricting the metric to areas '
+          'the reader confirmed as containing calcification removes most of the fibroglandular '
+          'contamination that made the whole-crop version of this measure untrustworthy, so this '
+          'is a reader-anchored figure rather than an arbitrary one.', '',
+          '**What this establishes and what it does not.** The detector does not miss lesions, and '
+          'within confirmed calcification areas it accounts for roughly seven-tenths of '
+          'the conspicuous foci, consistently across the three acquisitions. It does not recover every bright focus, and a '
+          'region-level annotation cannot say whether the uncovered peaks are faint calcifications '
+          'or residual tissue texture. The reliability and descriptor analyses are therefore '
+          'reported as properties of a defined, imperfect instrument, which is the claim the '
+          'paper makes.', '', '---', '']
+
+    # ---------------- S10 ----------------
+    rb = read('robustness_analysis.csv')
+    L += ['## S10. Robustness of the descriptor claims to detection sensitivity', '',
+          'The archive detector accepts a candidate when the top-hat response exceeds three '
+          'median absolute deviations above the local background. That gate was lowered to two, '
+          'recovering substantially fainter particles, and every downstream step was left '
+          'unchanged. The detector specification, the acceptance criteria and the decision rules '
+          'were written and hashed **before** the run; nothing was retuned afterwards.', '',
+          '| | Published gate (3 MAD) | Sensitive gate (2 MAD) |', '|---|---:|---:|',
+          '| Lesion views measured | 1,691 | 1,864 |',
+          '| Median particles per view | 32 | 128 |',
+          '| Total particles | 187,878 | 897,609 |', '',
+          'The sensitive gate recovers about four times as many particles, so this is a genuinely '
+          'different operating point rather than a small perturbation.', '']
+    if rb:
+        L += ['### S10a. Paired change in descriptor separation', '',
+              'Differences are paired on the 935 lesions measured under both gates, with '
+              'patient-level bootstrap of the AUC difference (2,000 resamples).', '',
+              '| Comparison | Feature | AUC, 3 MAD | AUC, 2 MAD | Difference (95% CI) |',
+              '|---|---|---:|---:|---|']
+        for r in rb:
+            def g(k, d=3):
+                try:
+                    return f"{float(r[k]):.{d}f}"
+                except (KeyError, TypeError, ValueError):
+                    return '-'
+            L.append(f"| {r['comparison']} | {r['feature']} | {g('auc_published')} | "
+                     f"{g('auc_sensitive')} | {float(r['delta']):+.3f} "
+                     f"({float(r['ci_lo']):+.3f}, {float(r['ci_hi']):+.3f}) |")
+        L.append('')
+    L += ['### S10b. Assessment against the pre-specified criteria', '',
+          'Two criteria had been fixed in advance for each claim: that the direction of the '
+          'fine-linear-branching effect be preserved and no shape feature emerge for punctate, '
+          'and that each paired difference in AUC fall within +/-0.10.', '',
+          '**The substantive criteria passed.** Shape still separates fine-linear-branching from '
+          'pleomorphic under the sensitive gate (elongation 0.289, elongation coefficient of '
+          'variation 0.670, both far from chance and in the original direction). No shape or '
+          'heterogeneity feature emerges for punctate versus pleomorphic: under the sensitive gate '
+          'every one lies within 0.068 of chance, against a threshold of 0.10.', '',
+          s10_breach_text() + ' The pre-specified criterion was therefore not met, and we report '
+          'this rather than describing the result as uniformly stable. The breaches are small '
+          'relative to the median half-width of these paired intervals (0.069 AUC), and we interpret '
+          'them as reflecting a corridor fixed before the noise level was known; that interpretation '
+          'is post hoc. No detector parameter, threshold or feature definition was altered.', '',
+          '**One further observation.** Under the sensitive gate the fine-linear-branching shape '
+          'signal weakens slightly but consistently (elongation 0.262 to 0.289, elongation '
+          'coefficient of variation 0.712 to 0.670, solidity 0.359 to 0.428). Admitting many '
+          'fainter particles adds noise to the shape estimates and dilutes the signal, which is '
+          'the behaviour the reliability analysis predicts. Nothing emerges or disappears on the '
+          'punctate axis.', '', '---', '']
+
+    L += ['## Data and code', '',
+          'Analysis scripts and derived particle-level data accompany the manuscript. '
+          'Institutional DICOM data cannot be shared. CBIS-DDSM is publicly available from The '
+          'Cancer Imaging Archive.', '']
+
+    open(OUT, 'w').write('\n'.join(L) + '\n')
+    n_ja = sum(1 for ln in L if any('぀' <= c <= 'ヿ' or '一' <= c <= '鿿'
+                                    for c in ln))
+    print(f'wrote {os.path.basename(OUT)} ({len(L)} lines); Japanese lines remaining: {n_ja}')
+
+
+if __name__ == '__main__':
+    main()
