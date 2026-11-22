@@ -1,0 +1,75 @@
+cff-version: 1.2.0
+message: "If you use this code or the derived data, please cite this repository, the article it accompanies (details to be added on publication) and the CBIS-DDSM dataset."
+type: software
+title: "What do BI-RADS calcification descriptors measure? Analysis code and CBIS-DDSM derived data"
+version: 1.1.0
+date-released: 2026-10-19
+doi: 10.5281/zenodo.23443635
+license: MIT
+repository-code: "https://github.com/A-Fushimi/birads-calcification-descriptors"
+abstract: "Particle-level measurement code for mammographic microcalcifications, the frozen v3.1 detectors for the institutional magnification views and specimen radiographs, and all derived data needed to reproduce the CBIS-DDSM analyses of the manuscript. Institutional data are not included. Code is released under the MIT License; the derived data in results/ under CC BY 4.0."
+keywords:
+  - Breast
+  - Calcinosis
+  - "Carcinoma, intraductal, noninfiltrating"
+  - Mammography
+  - Observer variation
+  - BI-RADS
+  - CBIS-DDSM
+  - reliability
+authors:
+  - family-names: Fushimi
+    given-names: Atsushi
+    orcid: "https://orcid.org/0000-0003-1328-8835"
+    affiliation: "Division of Breast and Endocrine Surgery, Department of Surgery, The Jikei University School of Medicine, Tokyo, Japan"
+  - family-names: Kazama
+    given-names: Takashi
+    affiliation: "Division of Breast and Endocrine Surgery, Department of Surgery, The Jikei University School of Medicine, Tokyo, Japan"
+  - family-names: Taguchi
+    given-names: Eriko
+    affiliation: "Division of Breast and Endocrine Surgery, Department of Surgery, The Jikei University School of Medicine, Tokyo, Japan"
+  - family-names: Fuke
+    given-names: Azusa
+    affiliation: "Division of Breast and Endocrine Surgery, Department of Surgery, The Jikei University School of Medicine, Tokyo, Japan"
+  - family-names: Kamio
+    given-names: Makiko
+    affiliation: "Division of Breast and Endocrine Surgery, Department of Surgery, The Jikei University School of Medicine, Tokyo, Japan"
+  - family-names: Nogi
+    given-names: Hiroko
+    affiliation: "Division of Breast and Endocrine Surgery, Department of Surgery, The Jikei University School of Medicine, Tokyo, Japan"
+references:
+  - type: data
+    title: "Curated Breast Imaging Subset of Digital Database for Screening Mammography (CBIS-DDSM)"
+    authors:
+      - family-names: Sawyer-Lee
+        given-names: R
+      - family-names: Gimenez
+        given-names: F
+      - family-names: Hoogi
+        given-names: A
+      - family-names: Rubin
+        given-names: D
+    year: 2016
+    publisher:
+      name: The Cancer Imaging Archive
+    doi: 10.7937/K9/TCIA.2016.7O02S9CY
+  - type: article
+    title: "A curated mammography data set for use in computer-aided detection and diagnosis research"
+    authors:
+      - family-names: Lee
+        given-names: RS
+      - family-names: Gimenez
+        given-names: F
+      - family-names: Hoogi
+        given-names: A
+      - family-names: Miyake
+        given-names: KK
+      - family-names: Gorovoy
+        given-names: M
+      - family-names: Rubin
+        given-names: DL
+    journal: "Scientific Data"
+    volume: 4
+    start: 170177
+    year: 2017
+    doi: 10.1038/sdata.2017.177

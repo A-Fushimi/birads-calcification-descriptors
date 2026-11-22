@@ -1,0 +1,18 @@
+# SHA-256 of the frozen v3.1 detector files (FREEZE_specimen_v3.1.md, FREEZE_mag_v3.1.md)
+# Check the published code with:  shasum -a 256 -c FROZEN_SHA256.txt  (run in this folder)
+#
+1f922f0b0adc8475e2aeea17d8e6a0bad6fb912b48868831a297dcaba12eb41e  specimen_detector.py
+ce7cfcf77e509223363cb5310fdd36a5ca675d65dee6127f5b6a0c1cd9d9429a  01_run_specimen.py
+0b70049d089ce120efd6995bc012afbd74acd8bf014be57989faf9b0cc79d2b5  mag_detector.py
+2ac8bc259d5cb788eddf7dc328431ed68919e414d1b654ffaeaf3ed20d12747d  05_run_mag.py
+#
+# Frozen original of the redacted file (local image path for one lesion replaced; see README):
+#   01_run_specimen.py  frozen 477a4aa36bd61f5c68655bb17a36ed581747ec0a31798739fb210fa9b1373e0c
+#
+# Frozen outputs and acceptance documents (institutional data, not distributed; checksums only):
+#   bf1f2e7422c6884e05330a390f02a09b6c1dfe78246092fd4d606e9bdaf9a52b  particles_specimen_v3.csv
+#   af142b47ff80bf27304ac8d60b66a8a41366376ec6c185140753737713f0ee46  specimen_v3_by_case.csv
+#   a4d8eecb3ca86794dde2966971096cca9a4d6885968a3adc6c876c6507063a04  qc_specimen_v3.1/qc_specimen_v3.1_blinded.pdf
+#   77128b1d930f78253ce351b3065439cfa2eceb1bb375370342b318c4e4963652  particles_mag_v3.csv
+#   5f302897feca4135a33c0594c18757bf887767f995d689657224e27188777198  mag_v3_by_case.csv
+#   b3642eeadec0736e8e0ccde88c11c1088f0882b35f997d2ae286141b4ed76a64  qc_mag_v3.1/qc_mag_v3.1_blinded.pdf
