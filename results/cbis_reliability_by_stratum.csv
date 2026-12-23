@@ -1,0 +1,37 @@
+dataset,stratum,feature,label,family,n_lesions,r_xx,ci_lo,ci_hi
+CBIS-DDSM,every labelled lesion,contrast_med,Contrast (median),contrast,827,0.9798715385097252,0.9760758237280855,0.9828897657361072
+CBIS-DDSM,all four descriptor classes,contrast_med,Contrast (median),contrast,618,0.9858950904659788,0.9831639269545686,0.9884179291567596
+CBIS-DDSM,pleomorphic only,contrast_med,Contrast (median),contrast,427,0.9807166347412336,0.9757445807417908,0.9844011902992004
+CBIS-DDSM,punctate + pleomorphic,contrast_med,Contrast (median),contrast,474,0.9828794042583746,0.9795098583056848,0.9855651252220332
+CBIS-DDSM,every labelled lesion,cnr_med,CNR (median),contrast,827,0.8247297609194801,0.8008284045332096,0.842516108740915
+CBIS-DDSM,all four descriptor classes,cnr_med,CNR (median),contrast,618,0.8232518982118937,0.8018187715393661,0.8454207976365047
+CBIS-DDSM,pleomorphic only,cnr_med,CNR (median),contrast,427,0.8026650718316818,0.782193620875559,0.8301929776428878
+CBIS-DDSM,punctate + pleomorphic,cnr_med,CNR (median),contrast,474,0.8165937983485394,0.78318063320066,0.839093633775648
+CBIS-DDSM,every labelled lesion,size_med,Particle size (median),size,635,0.7330770805743656,0.7014480347644373,0.7687505004283753
+CBIS-DDSM,all four descriptor classes,size_med,Particle size (median),size,515,0.7220198334973018,0.6799111530584436,0.7609761624087117
+CBIS-DDSM,pleomorphic only,size_med,Particle size (median),size,348,0.7076984104659512,0.6509108364105363,0.7498571010627302
+CBIS-DDSM,punctate + pleomorphic,size_med,Particle size (median),size,382,0.7107149784721223,0.6635004380674434,0.7550366669010448
+CBIS-DDSM,every labelled lesion,sharp_med,Edge sharpness,edge,635,0.6886975976373737,0.6431393272001743,0.7207621303325583
+CBIS-DDSM,all four descriptor classes,sharp_med,Edge sharpness,edge,515,0.6755508274832844,0.6231664004158658,0.7221988594211622
+CBIS-DDSM,pleomorphic only,sharp_med,Edge sharpness,edge,348,0.6792696131244167,0.6237534826158413,0.7292605830942881
+CBIS-DDSM,punctate + pleomorphic,sharp_med,Edge sharpness,edge,382,0.66768374294669,0.6128178805030328,0.7163106786698045
+CBIS-DDSM,every labelled lesion,solid_med,Solidity (median),shape,635,0.7534782609065482,0.7166064038176095,0.7820929708502808
+CBIS-DDSM,all four descriptor classes,solid_med,Solidity (median),shape,515,0.7066336524110584,0.6569225464794561,0.7415919129848629
+CBIS-DDSM,pleomorphic only,solid_med,Solidity (median),shape,348,0.6658501715979099,0.6199296704500921,0.7219506291279858
+CBIS-DDSM,punctate + pleomorphic,solid_med,Solidity (median),shape,382,0.6543445280232253,0.5899105344841716,0.6989635798304962
+CBIS-DDSM,every labelled lesion,elong_med,Elongation (median),shape,635,0.6234319257844322,0.5866997678944368,0.6634074152223457
+CBIS-DDSM,all four descriptor classes,elong_med,Elongation (median),shape,515,0.5057336514499179,0.4452389962327535,0.5876784369725172
+CBIS-DDSM,pleomorphic only,elong_med,Elongation (median),shape,348,0.4770497554050834,0.3789472075026745,0.5537428590493118
+CBIS-DDSM,punctate + pleomorphic,elong_med,Elongation (median),shape,382,0.4577538419287645,0.3752645622927398,0.5345315219544094
+CBIS-DDSM,every labelled lesion,elong_cv,Elongation CV,shape,635,0.5461079523968719,0.4956210257477617,0.5933774418958426
+CBIS-DDSM,all four descriptor classes,elong_cv,Elongation CV,shape,515,0.4619592126696479,0.3827517541950417,0.5352197382770595
+CBIS-DDSM,pleomorphic only,elong_cv,Elongation CV,shape,348,0.4224485270114534,0.3084785689268204,0.5161265324193257
+CBIS-DDSM,punctate + pleomorphic,elong_cv,Elongation CV,shape,382,0.4098959421413747,0.3045392129313305,0.4968509519811543
+CBIS-DDSM,every labelled lesion,size_cv,Size CV,heterogeneity,635,0.5454008561420449,0.4856476462240938,0.5973314696565087
+CBIS-DDSM,all four descriptor classes,size_cv,Size CV,heterogeneity,515,0.520804725887052,0.4502258183412073,0.5975855813567766
+CBIS-DDSM,pleomorphic only,size_cv,Size CV,heterogeneity,348,0.4957075614857704,0.404627706005261,0.5848093313665024
+CBIS-DDSM,punctate + pleomorphic,size_cv,Size CV,heterogeneity,382,0.5068755684554613,0.4413864324394474,0.5905771888081507
+CBIS-DDSM,every labelled lesion,monomorphism_index,Monomorphism index,shape,635,0.5227500104828378,0.4592660028626659,0.5809208148078006
+CBIS-DDSM,all four descriptor classes,monomorphism_index,Monomorphism index,shape,515,0.5188873996679959,0.4259628769012035,0.582656142894374
+CBIS-DDSM,pleomorphic only,monomorphism_index,Monomorphism index,shape,348,0.4990745408984132,0.398171402661404,0.5816204939397295
+CBIS-DDSM,punctate + pleomorphic,monomorphism_index,Monomorphism index,shape,382,0.5201250095878083,0.4298644353608856,0.5851064778751479

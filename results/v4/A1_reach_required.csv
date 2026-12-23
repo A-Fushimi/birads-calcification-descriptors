@@ -1,0 +1,10 @@
+feature,label,n_required_exact,count_column,cbis_4class_n_reaching,cbis_4class_n,cbis_4class_share_reaching,cbis_punctate_reaching,cbis_pleomorphic_reaching
+contrast_med,Contrast (median),1.826793061375254,n_all_sv,657,657,1.0,59,448
+cnr_med,CNR (median),47.157012580694925,n_all_sv,330,657,0.502283105022831,24,202
+size_med,Particle size (median),61.87046696340987,n_shape_sv,138,657,0.2100456621004566,7,83
+sharp_med,Edge sharpness,69.52112074975047,n_shape_sv,125,657,0.1902587519025875,5,77
+solid_med,Solidity (median),42.05399268244114,n_shape_sv,193,657,0.2937595129375951,14,116
+elong_med,Elongation (median),106.15958357273236,n_shape_sv,77,657,0.1171993911719939,1,49
+elong_cv,Elongation CV,136.85487210661725,n_shape_sv,57,657,0.0867579908675799,0,32
+size_cv,Size CV,124.9210013305211,n_shape_sv,65,657,0.0989345509893455,1,38
+monomorphism_index,Monomorphism index,183.1006261135193,n_shape_sv,41,657,0.0624048706240487,0,27

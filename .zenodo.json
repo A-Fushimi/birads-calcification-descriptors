@@ -28,8 +28,8 @@
       "affiliation": "Division of Breast and Endocrine Surgery, Department of Surgery, The Jikei University School of Medicine, Tokyo, Japan"
     }
   ],
-  "description": "Particle-level measurement code for mammographic microcalcifications, the frozen v3.1 detectors for the institutional magnification views and specimen radiographs, and all derived data needed to reproduce the CBIS-DDSM analyses of the manuscript \"What Do BI-RADS Calcification Descriptors Measure? A Particle-Level Analysis of Mammographic Microcalcification\". Institutional data are not included. Code is released under the MIT License; the derived data in results/ under CC BY 4.0.",
-  "version": "1.1.0",
+  "description": "Particle-level measurement code for mammographic microcalcifications, the frozen v3.1 detectors for the institutional magnification views and specimen radiographs, and the derived data needed to reproduce the CBIS-DDSM analyses of the manuscript, including the number of particles required for reliable measurement. Institutional data are not included. Code is released under the MIT License; the derived data in results/ under CC BY 4.0.",
+  "version": "1.2.0",
   "license": "MIT",
   "access_right": "open",
   "keywords": [

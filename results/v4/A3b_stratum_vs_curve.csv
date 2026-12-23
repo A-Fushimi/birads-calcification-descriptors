@@ -1,0 +1,10 @@
+feature,label,stratum,n_lesions_ge10,median_particles_ge10,r_curve_at_median,r_stratum
+contrast_med,Contrast (median),punctate + pleomorphic,474,44.0,0.989727121375097,0.9828794042583746
+cnr_med,CNR (median),punctate + pleomorphic,474,44.0,0.7886823629903064,0.8165937983485394
+size_med,Particle size (median),punctate + pleomorphic,382,28.0,0.6441576994416759,0.7107149784721223
+sharp_med,Edge sharpness,punctate + pleomorphic,382,28.0,0.617008089953378,0.66768374294669
+solid_med,Solidity (median),punctate + pleomorphic,382,28.0,0.7270178334869317,0.6543445280232253
+elong_med,Elongation (median),punctate + pleomorphic,382,28.0,0.5133856517591869,0.4577538419287645
+elong_cv,Elongation CV,punctate + pleomorphic,382,28.0,0.4500615119643536,0.4098959421413747
+size_cv,Size CV,punctate + pleomorphic,382,28.0,0.47273141414657577,0.5068755684554613
+monomorphism_index,Monomorphism index,punctate + pleomorphic,382,28.0,0.3795315566593066,0.5201250095878083

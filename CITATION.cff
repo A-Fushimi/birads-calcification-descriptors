@@ -2,12 +2,12 @@ cff-version: 1.2.0
 message: "If you use this code or the derived data, please cite this repository, the article it accompanies (details to be added on publication) and the CBIS-DDSM dataset."
 type: software
 title: "What do BI-RADS calcification descriptors measure? Analysis code and CBIS-DDSM derived data"
-version: 1.1.0
-date-released: 2026-10-19
+version: 1.2.0
+date-released: 2026-12-23
 doi: 10.5281/zenodo.23443635
 license: MIT
 repository-code: "https://github.com/A-Fushimi/birads-calcification-descriptors"
-abstract: "Particle-level measurement code for mammographic microcalcifications, the frozen v3.1 detectors for the institutional magnification views and specimen radiographs, and all derived data needed to reproduce the CBIS-DDSM analyses of the manuscript. Institutional data are not included. Code is released under the MIT License; the derived data in results/ under CC BY 4.0."
+abstract: "Particle-level measurement code for mammographic microcalcifications, the frozen v3.1 detectors for the institutional magnification views and specimen radiographs, and the derived data needed to reproduce the CBIS-DDSM analyses of the manuscript, including the number of particles required for reliable measurement. Institutional data are not included. Code is released under the MIT License; the derived data in results/ under CC BY 4.0."
 keywords:
   - Breast
   - Calcinosis
